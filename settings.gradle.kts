@@ -36,9 +36,9 @@ dependencyResolutionManagement {
     }
 }
 include(":kmmOpenId")
-include(":simple:sharedUI")
-include(":simple:androidSimple")
-include(":simple:androidKMMSimple")
-include(":kappAuthCMP")
-include(":simple:simpleKMPPorject")
+if (gradle.parent == null) include(":simple:sharedUI")
+if (gradle.parent == null) include(":simple:androidSimple")
+if (gradle.parent == null) include(":simple:androidKMMSimple")
+if (gradle.parent == null) include(":kappAuthCMP")
+if (gradle.parent == null) include(":simple:simpleKMPPorject")
 
