@@ -3,18 +3,35 @@ package io.github.openid
 import android.app.Activity
 import io.github.kmmcrypto.KMMCrypto
 import kotlinx.coroutines.suspendCancellableCoroutine
+import net.openid.appauth.AppAuthConfiguration
 import net.openid.appauth.AuthorizationException
 import net.openid.appauth.AuthorizationResponse
 import net.openid.appauth.AuthorizationService
 import net.openid.appauth.TokenResponse
+import net.openid.appauth.connectivity.ConnectionBuilder
+import net.openid.appauth.connectivity.DefaultConnectionBuilder
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-class AndroidOpenId {
-
-
+class AndroidOpenId(
+    /** Connect timeout (ms) for token requests. Defaults to AppAuth's 15s. */
+    private val connectTimeoutMs: Int = DEFAULT_TIMEOUT_MS,
+    /** Read timeout (ms) for token requests. Defaults to AppAuth's 15s. */
+    private val readTimeoutMs: Int = DEFAULT_TIMEOUT_MS,
+) {
 
     private val kmmCrypto = KMMCrypto()
+
+    private val connectionBuilder = ConnectionBuilder { uri ->
+        (DefaultConnectionBuilder.INSTANCE.openConnection(uri)).apply {
+            connectTimeout = connectTimeoutMs
+            readTimeout = readTimeoutMs
+        }
+    }
+
+    companion object {
+        const val DEFAULT_TIMEOUT_MS = 15_000
+    }
 
 
 
@@ -40,7 +57,12 @@ class AndroidOpenId {
 
     private suspend fun exchangeAuthorizationCode(response: AuthorizationResponse): AuthResult? {
         val tokenRequest = response.createTokenExchangeRequest()
-        val authService = AuthorizationService(applicationContext)
+        val authService = AuthorizationService(
+            applicationContext,
+            AppAuthConfiguration.Builder()
+                .setConnectionBuilder(connectionBuilder)
+                .build()
+        )
 
         return suspendCancellableCoroutine { cont ->
             authService.performTokenRequest(tokenRequest) { tokenResponse, exception ->
