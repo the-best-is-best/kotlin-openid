@@ -1,4 +1,4 @@
-rootProject.name = "kmmOpenId"
+rootProject.name = "kotlin-openid"
 
 pluginManagement {
     repositories {
